@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  --jp-primary: #E63946;
+  --jp-primary-hover: #FF4D5A;
+  --jp-vip: #F59E0B;
+  --jp-bg: #0A0B0E;
+  --jp-surface: #13151B;
+  --jp-surface-hover: #1B1E27;
+  --jp-border: #262A36;
+  --jp-text: #F3F4F6;
+  --jp-muted: #9CA3AF;
+  --jp-radius: 0.75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--jp-bg);
+    color: var(--jp-text);
+  }
+
+  body {
+    background-color: var(--jp-bg);
+    color: var(--jp-text);
+    overflow-x: hidden;
+  }
+}
+
+.jp-card {
+  background-color: var(--jp-surface);
+  border: 1px solid var(--jp-border);
+  border-radius: var(--jp-radius);
+}
+
+.jp-card-hover {
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.jp-card-hover:hover {
+  border-color: color-mix(in srgb, var(--jp-primary) 55%, var(--jp-border));
+  background-color: var(--jp-surface-hover);
+  transform: translateY(-2px);
+}
+
+.jp-btn-primary {
+  background-color: var(--jp-primary);
+  color: #ffffff;
+  transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.jp-btn-primary:hover {
+  background-color: var(--jp-primary-hover);
+}
+
+.jp-btn-vip {
+  background: linear-gradient(135deg, var(--jp-vip), #fbbf24);
+  color: #111318;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.jp-btn-vip:hover {
+  filter: brightness(1.08);
+}
+
+.jp-input {
+  background-color: #0d0f14;
+  border: 1px solid var(--jp-border);
+  color: var(--jp-text);
+  border-radius: 0.625rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jp-input:focus {
+  outline: none;
+  border-color: var(--jp-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--jp-primary) 25%, transparent);
+}
+
+.font-display {
+  font-family: var(--font-display, var(--font-space-grotesk)), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0b0e;
+}
+::-webkit-scrollbar-thumb {
+  background: #262a36;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4154;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
