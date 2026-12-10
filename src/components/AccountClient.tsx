@@ -389,7 +389,7 @@ export function AccountClient({
         <div className="flex border-b border-[var(--jp-border)] bg-black/25 px-2 pt-2 gap-1 overflow-x-auto">
           {[
             { id: "descargas", label: `Historial de Descargas (${downloads.length})`, icon: Download },
-            { id: "transacciones", label: `Donaciones y Planes (${transactions.length})`, icon: Receipt },
+            { id: "transacciones", label: `Solicitudes y Pagos (${transactions.length})`, icon: Receipt },
             { id: "compras", label: `Compras en Tienda (${orders.length})`, icon: ShoppingBag },
           ].map((t) => {
             const Icon = t.icon;
@@ -493,7 +493,7 @@ export function AccountClient({
                   {transactions.map((t) => (
                     <tr key={t.id} className="hover:bg-white/[0.02]">
                       <td className="py-3 px-4 text-white font-medium">
-                        {t.description}
+                        {t.description}<small className="block mt-1 text-xs text-[var(--jp-muted)]">{t.status === "pending" ? "Pendiente de verificación" : t.status === "rejected" ? "Rechazado" : "Confirmado"}</small>
                       </td>
                       <td className="py-3 px-4 font-mono-code text-xs text-[var(--jp-muted)]">
                         {t.referenceCode || "—"}
@@ -502,7 +502,7 @@ export function AccountClient({
                         {t.amountCents > 0 ? formatCents(t.amountCents) : "—"}
                       </td>
                       <td className="py-3 px-4 font-mono-code text-xs text-emerald-300">
-                        {t.creditsAdded > 0 ? `+${t.creditsAdded}` : t.plan ? "Ilimitado" : "—"}
+                        {t.status !== "completed" ? "Sin acreditar" : t.creditsAdded > 0 ? `+${t.creditsAdded}` : t.plan ? "Ilimitado" : "—"}
                       </td>
                       <td className="py-3 px-4 text-xs text-[var(--jp-muted)]">
                         {formatDateEs(t.createdAt)}

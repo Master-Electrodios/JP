@@ -85,6 +85,7 @@ export async function createSession(
   });
 
   const isHttps =
+    process.env.APP_ENV === "production" ||
     request?.headers.get("x-forwarded-proto") === "https" ||
     request?.url.startsWith("https://") ||
     false;

@@ -37,7 +37,7 @@ export async function POST(
         .select({ id: storeOrders.id })
         .from(storeOrders)
         .where(
-          and(eq(storeOrders.userId, user.id), eq(storeOrders.itemId, item.id))
+          and(eq(storeOrders.userId, user.id), eq(storeOrders.itemId, item.id), eq(storeOrders.status, "paid"))
         )
         .limit(1);
 

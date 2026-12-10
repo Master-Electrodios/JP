@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
+import { siteOrigin } from "@/lib/site-origin";
 import "./globals.css";
 import { getSiteSettings } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/auth";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900", variable: "--font-inter", display: "swap",
 });
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
+const spaceGrotesk = localFont({
+  src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700", variable: "--font-space-grotesk", display: "swap",
 });
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
+const jetbrainsMono = localFont({
+  src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800", variable: "--font-jetbrains-mono", display: "swap",
 });
 
 export const dynamic = "force-dynamic";
@@ -34,7 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
       default: `${settings.siteName} — ${settings.slogan}`,
       template: `%s | ${settings.siteName}`,
     },
+    metadataBase: new URL(siteOrigin()),
     description: settings.metaDescription,
+    openGraph: { type: "website", locale: "es_ES", siteName: settings.siteName, images: [settings.heroImageUrl || "/images/hero-vault.jpg"] },
   };
 }
 

@@ -143,9 +143,12 @@ export const transactions = pgTable(
     description: text("description").notNull(),
     paymentMethod: varchar("payment_method", { length: 60 })
       .notNull()
-      .default("demo"),
+      .default("manual"),
     referenceCode: varchar("reference_code", { length: 120 }),
-    status: varchar("status", { length: 20 }).notNull().default("completed"),
+    storeItemId: integer("store_item_id").references(() => storeItems.id, { onDelete: "set null" }),
+    reviewedBy: integer("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at"),
+    status: varchar("status", { length: 20 }).notNull().default("pending"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("transactions_user_idx").on(table.userId)]
@@ -276,7 +279,7 @@ export const storeOrders = pgTable(
     amountCents: integer("amount_cents").notNull(),
     paymentMethod: varchar("payment_method", { length: 60 })
       .notNull()
-      .default("demo"),
+      .default("manual"),
     status: varchar("status", { length: 20 }).notNull().default("paid"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

@@ -33,6 +33,7 @@ export async function generateMetadata({
   return {
     title: `${post.title} (${post.version})`,
     description: post.shortSummary || post.description.slice(0, 160),
+    alternates: { canonical: `/publicacion/${encodeURIComponent(post.slug)}` },
   };
 }
 

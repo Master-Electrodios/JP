@@ -17,6 +17,8 @@ import {
   MessageSquare,
   Palette,
   ShoppingBag,
+  Server,
+  ReceiptText,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -38,7 +40,12 @@ import {
 } from "./AdminStoreLinksPagesTabs";
 import { AdminSettingsTab } from "./AdminSettingsTab";
 
+import { AdminPaymentsTab } from "./AdminPaymentsTab";
+import { AdminDeploymentTab } from "./AdminDeploymentTab";
+
 type TabId =
+  | "pagos"
+  | "despliegue"
   | "resumen"
   | "publicaciones"
   | "trucos"
@@ -153,10 +160,12 @@ export function AdminDashboard({
     },
     { id: "opiniones", label: "Opiniones", icon: MessageSquare },
     { id: "usuarios", label: "Usuarios y VIP", icon: Users },
+    { id: "pagos", label: "Verificar pagos", icon: ReceiptText },
     { id: "tienda", label: "Tienda Virtual", icon: ShoppingBag },
     { id: "enlaces", label: "Enlaces Recomendados", icon: Globe },
     { id: "paginas", label: "Sobre Nosotros / Legal", icon: FileText },
     { id: "ajustes", label: "Personalizar Todo", icon: Palette },
+    { id: "despliegue", label: "Despliegue", icon: Server },
   ];
 
   return (
@@ -449,6 +458,8 @@ export function AdminDashboard({
           <AdminMessagesTab onNotify={notify} onCountChange={loadOverview} />
         ) : null}
         {tab === "opiniones" ? <AdminReviewsTab onNotify={notify} /> : null}
+        {tab === "pagos" ? <AdminPaymentsTab onNotify={notify} /> : null}
+        {tab === "despliegue" ? <AdminDeploymentTab /> : null}
         {tab === "usuarios" ? <AdminUsersTab onNotify={notify} /> : null}
         {tab === "tienda" ? <AdminStoreTab onNotify={notify} /> : null}
         {tab === "enlaces" ? <AdminExternalLinksTab onNotify={notify} /> : null}

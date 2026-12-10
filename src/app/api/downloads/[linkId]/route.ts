@@ -129,6 +129,8 @@ export async function POST(
 
     // Donor credit check: 1 credit per unique game/post unlocked (re-downloading mirrors of same game is free)
     const txResult = await db.transaction(async (tx) => {
+      // Serialize unlocks for one account, including two concurrent mirror clicks.
+      await tx.select({ id: users.id }).from(users).where(eq(users.id, user.id)).for("update");
       const priorUnlock = await tx
         .select({ id: downloadLogs.id })
         .from(downloadLogs)

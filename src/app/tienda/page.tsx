@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { ShoppingBag } from "lucide-react";
 import { db } from "@/db";
 import { storeOrders } from "@/db/schema";
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Tienda Virtual",
   description:
-    "Archivos digitales exclusivos, paquetes de recursos 3D, utilidades y contenido de pago con descarga inmediata.",
+    "Archivos digitales exclusivos, paquetes de recursos 3D, utilidades y contenido de pago con descarga tras verificar el pago.",
 };
 
 export default async function StorePage() {
@@ -27,7 +27,7 @@ export default async function StorePage() {
     const orders = await db
       .select({ itemId: storeOrders.itemId })
       .from(storeOrders)
-      .where(eq(storeOrders.userId, user.id));
+      .where(and(eq(storeOrders.userId, user.id), eq(storeOrders.status, "paid")));
     ownedIds = Array.from(new Set(orders.map((o) => o.itemId)));
   }
 
@@ -42,7 +42,7 @@ export default async function StorePage() {
           Tienda Virtual
         </h1>
         <p className="text-sm text-[var(--jp-muted)] max-w-2xl">
-          Adquiere paquetes de archivos de pago con entrega digital inmediata. Tus compras quedan guardadas para siempre en el historial de tu cuenta.
+          Adquiere paquetes de archivos de pago con entrega digital tras la confirmación del pago. Tus compras quedan guardadas para siempre en el historial de tu cuenta.
         </p>
       </div>
 

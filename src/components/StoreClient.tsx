@@ -60,14 +60,14 @@ export function StoreClient({
       const res = await fetch("/api/store/purchase", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId, paymentMethod: "Demo" }),
+        body: JSON.stringify({ itemId }),
       });
       const data = await res.json();
       if (!res.ok) {
         setNotice({ type: "err", text: data.error || "No se pudo completar la compra." });
         return;
       }
-      setOwnedIds((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
+      if (data.alreadyOwned) setOwnedIds((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
       if (data.downloadUrl) {
         setDownloadUrls((prev) => ({ ...prev, [itemId]: data.downloadUrl }));
       }
@@ -104,7 +104,7 @@ export function StoreClient({
               : "bg-red-500/10 border-red-500/35 text-red-200"
           }`}
         >
-          {notice.text}
+          {notice.text} {notice.type === "ok" && <a href="/cuenta" className="underline font-bold">Ver Mi Cuenta →</a>}
         </div>
       ) : null}
 
@@ -242,7 +242,7 @@ export function StoreClient({
                           {busyId === item.id
                             ? "Procesando..."
                             : isAuthenticated
-                            ? `Comprar por ${formatCents(item.priceCents, currencySymbol)} (Demo)`
+                            ? `Solicitar compra · ${formatCents(item.priceCents, currencySymbol)}`
                             : "Iniciar sesión para comprar"}
                         </span>
                       </button>

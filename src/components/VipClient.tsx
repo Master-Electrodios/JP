@@ -23,9 +23,8 @@ export function VipClient({
   initialUser: SafeUser | null;
 }) {
   const router = useRouter();
-  const [user, setUser] = useState<SafeUser | null>(initialUser);
+  const user = initialUser;
   const [amountUsd, setAmountUsd] = useState<number>(3);
-  const [paymentMethod, setPaymentMethod] = useState<string>("PayPal (Demo)");
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
@@ -49,7 +48,6 @@ export function VipClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amountUsd: Math.max(1, Math.floor(Number(amountUsd) || 1)),
-          paymentMethod,
         }),
       });
       const data = await res.json();
@@ -57,7 +55,6 @@ export function VipClient({
         setFeedback({ type: "err", text: data.error || "Error al donar." });
         return;
       }
-      setUser(data.user);
       setFeedback({ type: "ok", text: data.message });
       router.refresh();
     } catch {
@@ -78,7 +75,7 @@ export function VipClient({
       const res = await fetch("/api/vip/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, paymentMethod }),
+        body: JSON.stringify({ plan }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -88,7 +85,6 @@ export function VipClient({
         });
         return;
       }
-      setUser(data.user);
       setFeedback({ type: "ok", text: data.message });
       router.refresh();
     } catch {
@@ -184,7 +180,7 @@ export function VipClient({
               : "bg-red-500/10 border-red-500/40 text-red-200"
           }`}
         >
-          {feedback.text}
+          {feedback.text} {feedback.type === "ok" && <Link href="/contacto" className="underline font-bold">Ir a Contacto →</Link>}
         </div>
       ) : null}
 
@@ -245,18 +241,8 @@ export function VipClient({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
-                  Método de pago (modo demostración)
-                </label>
-                <select
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="jp-input w-full px-3.5 py-2.5 text-sm"
-                >
-                  <option value="PayPal (Demo)">PayPal (Activación demo)</option>
-                  <option value="USDT / Crypto (Demo)">USDT / Crypto (Activación demo)</option>
-                  <option value="Tarjeta (Demo)">Tarjeta (Activación demo)</option>
-                </select>
+                <span className="block text-xs font-semibold text-gray-300 mb-1">Confirmación de pago</span>
+                <p className="px-3 py-2.5 rounded-lg border border-[var(--jp-border)] text-sm text-amber-200">Verificación manual · Sin cargo automático</p>
               </div>
             </div>
 
@@ -270,7 +256,7 @@ export function VipClient({
                 {busy === "donate"
                   ? "Procesando..."
                   : user
-                  ? `Donar $${Math.max(1, Math.floor(amountUsd))} USD y recibir ${computedCredits} descargas`
+                  ? `Solicitar aporte de $${Math.max(1, Math.floor(amountUsd))} USD`
                   : "Iniciar sesión para donar"}
               </span>
             </button>
@@ -376,10 +362,10 @@ export function VipClient({
                 }`}
               >
                 {busy === plan.id
-                  ? "Activando..."
+                  ? "Registrando…"
                   : user?.isVipActive && user.vipPlan === plan.id
-                  ? "Plan Activo (Extender)"
-                  : `Activar ${plan.title}`}
+                  ? "Solicitar renovación"
+                  : `Solicitar ${plan.title}`}
               </button>
             </div>
           ))}

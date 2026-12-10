@@ -301,7 +301,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
     "Insignia VIP Vitalicia exclusiva en tu perfil",
   ],
   paymentInstructions:
-    "Puedes realizar tu donación o suscripción mediante el modo de activación inmediata de demostración o enviando tu comprobante de PayPal, USDT (TRC20) o transferencia al equipo de soporte.",
+    "Solicita el aporte o el plan y guarda la referencia que aparece en Mi Cuenta. Contacta con el equipo para conocer el medio de pago. El acceso se activa únicamente tras verificar el ingreso; no se realizan cobros automáticos.",
   visitorHosts: [...DEFAULT_VISITOR_HOSTS],
   premiumHosts: [...DEFAULT_PREMIUM_HOSTS],
   contactSuccessMessage:

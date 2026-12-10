@@ -13,7 +13,6 @@ import {
   siteSettings,
   staticPages,
   storeItems,
-  transactions,
   upcomingItems,
   users,
 } from "./schema";
@@ -21,7 +20,11 @@ import { DEFAULT_SITE_SETTINGS } from "../lib/constants";
 import { sortCategoriesAlphabetically } from "../lib/utils";
 
 async function seed() {
-  console.log("Iniciando seed de Juegos Pirata...");
+  const target = new URL(process.env.DATABASE_URL || "about:blank");
+  if (process.env.APP_ENV === "production" || process.env.NODE_ENV === "production" || !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || target.pathname !== "/app_db") {
+    throw new Error("El catálogo ficticio solo puede cargarse en app_db de desarrollo local.");
+  }
+  console.log("Cargando contenido de ejemplo local...");
 
   // 1. Site Settings
   await db
@@ -85,89 +88,12 @@ Si deseas modificar tus datos, resolver dudas sobre una donación o solicitar la
     ])
     .onConflictDoNothing();
 
-  // 3. Users (Admin, Donor, VIP)
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@juegospirata.com").toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "PirataAdmin2026!";
-
-  const existingAdmin = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, adminEmail))
-    .limit(1);
-
-  if (existingAdmin.length === 0) {
-    await db.insert(users).values({
-      username: "CapitanAdmin",
-      email: adminEmail,
-      passwordHash: await bcrypt.hash(adminPassword, 10),
-      role: "admin",
-      downloadCredits: 9999,
-      vipPlan: "lifetime",
-    });
-  }
-
-  const existingDonor = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, "donador@juegospirata.com"))
-    .limit(1);
-
-  if (existingDonor.length === 0) {
-    const [donor] = await db
-      .insert(users)
-      .values({
-        username: "MateoDonador",
-        email: "donador@juegospirata.com",
-        passwordHash: await bcrypt.hash("Donador2026!", 10),
-        role: "donor",
-        downloadCredits: 10,
-        totalDonatedCents: 100,
-      })
-      .returning();
-
-    await db.insert(transactions).values({
-      userId: donor.id,
-      kind: "donation",
-      amountCents: 100,
-      creditsAdded: 10,
-      description: "Donación de $1.00 USD (+10 descargas directas)",
-      paymentMethod: "demo",
-      referenceCode: "DON-DEMO-1001",
-      status: "completed",
-    });
-  }
-
-  const existingVip = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, "vip@juegospirata.com"))
-    .limit(1);
-
-  if (existingVip.length === 0) {
-    const [vipUser] = await db
-      .insert(users)
-      .values({
-        username: "ValeriaVIP",
-        email: "vip@juegospirata.com",
-        passwordHash: await bcrypt.hash("Vip2026!", 10),
-        role: "vip",
-        downloadCredits: 0,
-        totalDonatedCents: 7999,
-        vipPlan: "lifetime",
-      })
-      .returning();
-
-    await db.insert(transactions).values({
-      userId: vipUser.id,
-      kind: "subscription",
-      plan: "lifetime",
-      amountCents: 7999,
-      creditsAdded: 0,
-      description: "Suscripción VIP De por Vida (Descargas ilimitadas)",
-      paymentMethod: "demo",
-      referenceCode: "VIP-DEMO-9001",
-      status: "completed",
-    });
+  // Optional local administrator. No reusable credentials or demo VIP accounts.
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (email && password && password.length >= 16 && Buffer.byteLength(password) <= 72) {
+    const [admin] = await db.select({ id: users.id }).from(users).where(eq(users.role, "admin")).limit(1);
+    if (!admin) await db.insert(users).values({ username: "CapitanAdmin", email, passwordHash: await bcrypt.hash(password, 12), role: "admin" }).onConflictDoNothing();
   }
 
   // 4. Posts across all 7 catalog sections

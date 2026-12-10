@@ -19,6 +19,7 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...stored,
+      paymentInstructions: stored.paymentInstructions?.includes("activación inmediata de demostración") ? DEFAULT_SITE_SETTINGS.paymentInstructions : (stored.paymentInstructions || DEFAULT_SITE_SETTINGS.paymentInstructions),
       navLabels: {
         ...DEFAULT_SITE_SETTINGS.navLabels,
         ...(stored.navLabels ?? {}),

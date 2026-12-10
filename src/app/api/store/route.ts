@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { storeOrders } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
@@ -18,7 +18,7 @@ export async function GET() {
       const orders = await db
         .select({ itemId: storeOrders.itemId })
         .from(storeOrders)
-        .where(eq(storeOrders.userId, user.id));
+        .where(and(eq(storeOrders.userId, user.id), eq(storeOrders.status, "paid")));
       ownedItemIds = Array.from(new Set(orders.map((o) => o.itemId)));
     }
 

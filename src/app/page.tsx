@@ -17,6 +17,7 @@ import { PostCard } from "@/components/PostCard";
 import { HomeCatalog } from "@/components/HomeCatalog";
 
 export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [settings, user] = await Promise.all([
