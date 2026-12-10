@@ -1,0 +1,50 @@
+# Coolify: Docker Compose Empty, using the CI image. One service, no new PG.
+services:
+  jp-web:
+    image: ${JP_IMAGE:?}
+    restart: unless-stopped
+    init: true
+    expose:
+      - "3000"
+    networks:
+      - default
+      - pg-interno
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?}
+      SITE_URL: ${SITE_URL:-https://juegospirata.com}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_ENV: production
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      UPLOAD_DIR: /app/data/uploads
+      DB_POOL_MAX: ${DB_POOL_MAX:-4}
+      NODE_OPTIONS: --max-old-space-size=320
+    volumes:
+      - jp-uploads:/app/data/uploads
+    cpus: 0.65
+    mem_limit: 512m
+    pids_limit: 128
+    stop_grace_period: 25s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "deploy/healthcheck.mjs"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+networks:
+  default: {}
+  pg-interno:
+    external: true
+    # A network that ALREADY exists on THIS server. Coolify must not create it.
+    name: ${JP_DB_NETWORK:?}
+volumes:
+  jp-uploads:

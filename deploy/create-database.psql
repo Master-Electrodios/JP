@@ -1,0 +1,15 @@
+-- One time ONLY, in the chosen existing PostgreSQL cluster, as its administrator.
+-- Use an interactive psql terminal. \password prompts without echoing the secret.
+\set ON_ERROR_STOP on
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'jp_app') OR
+     EXISTS (SELECT 1 FROM pg_database WHERE datname = 'juegospirata') THEN
+    RAISE EXCEPTION 'El rol o la base ya existen. No se realizará ningún cambio. Verifica su propietario y contenido.';
+  END IF;
+END $$;
+CREATE ROLE jp_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 12;
+CREATE DATABASE juegospirata OWNER jp_app TEMPLATE template0 ENCODING 'UTF8';
+REVOKE ALL ON DATABASE juegospirata FROM PUBLIC;
+\password jp_app
+ALTER ROLE jp_app LOGIN;
+\echo 'Base y rol preparados. Conserva la clave en tu gestor de contraseñas.'

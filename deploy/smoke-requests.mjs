@@ -1,0 +1,28 @@
+// Only for isolated local/CI instances with a disposable database.
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
+const call = (p, method = 'GET', body, cookie) => fetch(base+p, {method, headers: {...(cookie ? {cookie} : {}), ...(body ? {'content-type':'application/json'} : {})}, ...(body ? {body: JSON.stringify(body)} : {})});
+const session = res => res.headers.get('set-cookie')?.split(';')[0];
+assert.equal((await call('/')).status, 200);
+assert.equal((await call('/api/admin/payments')).status, 401);
+const login=await call('/api/auth/login','POST',{ identifier:'operator@example.invalid', password:process.env.TEST_ADMIN_PASSWORD });
+assert.equal(login.status,200); assert.match(login.headers.get('set-cookie'),/; Secure/i);
+const admin=session(login);
+const member=await call('/api/auth/register','POST',{username:'Test_'+randomBytes(4).toString('hex'), email:randomBytes(6).toString('hex')+'@example.invalid', password:randomBytes(20).toString('hex')});
+assert.equal(member.status,201); const cookie=session(member);
+assert.equal((await call('/api/admin/payments','GET',undefined,cookie)).status,403);
+const result=await call('/api/vip/donate','POST',{amountUsd:1},cookie);
+assert.equal(result.status,202); const req=await result.json(); assert.ok(req.pending);
+const me=async()=> (await (await call('/api/auth/me','GET',undefined,cookie)).json()).user;
+assert.equal((await me()).downloadCredits,0);
+const data=await (await call('/api/admin/payments','GET',undefined,admin)).json();
+const id=data.requests.find(r=>r.reference===req.referenceCode).id;
+const statuses=await Promise.all([1,2].map(async()=> (await call('/api/admin/payments','PATCH',{id,decision:'approve'},admin)).status));
+assert.deepEqual(statuses.sort(),[200,409]); assert.equal((await me()).downloadCredits,10);
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0P8AAAAASUVORK5CYII=','base64');
+const form=new FormData(); form.set('file',new Blob([png],{type:'image/png'}),'check.png');
+const up=await fetch(base+'/api/admin/upload',{method:'POST',headers:{cookie:admin},body:form});
+assert.equal(up.status,201); const {url}=await up.json(); assert.match(url,/^\/uploads\/img-/);
+const uploaded=await call(url); assert.equal(uploaded.status,200); assert.ok(png.equals(Buffer.from(await uploaded.arrayBuffer())));
+console.log(url);
