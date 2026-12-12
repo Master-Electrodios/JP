@@ -27,7 +27,10 @@ interface LinkDraft {
   label: string;
   url: string;
   isActive: boolean;
+  custom?: boolean;
 }
+
+const OTHER_HOST = "__otro__";
 
 interface AdminPost {
   id: number;
@@ -227,6 +230,11 @@ export function AdminPostsTab({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validLinks = form.links.filter((l) => l.url.trim().length > 0);
+    if (validLinks.some((l) => l.hostName.trim().length === 0)) {
+      onNotify("Escribe el nombre del servidor en los enlaces marcados como \"Otro\".", "err");
+      return;
+    }
     setSaving(true);
     try {
       const secondaryCategories = sortCategoriesAlphabetically(
@@ -237,7 +245,6 @@ export function AdminPostsTab({
         .split("\n")
         .map((s) => s.trim())
         .filter(Boolean);
-      const validLinks = form.links.filter((l) => l.url.trim().length > 0);
 
       const payload = {
         title: form.title,
@@ -263,7 +270,7 @@ export function AdminPostsTab({
         browserGameUrl: form.browserGameUrl || null,
         featured: form.featured,
         status: form.status,
-        links: validLinks,
+        links: validLinks.map(({ custom: _custom, ...l }) => l),
       };
 
       const url = form.id ? `/api/admin/posts/${form.id}` : "/api/admin/posts";
@@ -611,9 +618,11 @@ export function AdminPostsTab({
                   >
                     <div className="flex gap-2">
                       <select
-                        value={link.hostName}
+                        value={link.custom ? OTHER_HOST : link.hostName}
                         onChange={(e) =>
-                          updateLink(idx, { hostName: e.target.value })
+                          e.target.value === OTHER_HOST
+                            ? updateLink(idx, { custom: true, hostName: "" })
+                            : updateLink(idx, { custom: false, hostName: e.target.value })
                         }
                         className="jp-input px-2.5 py-1.5 text-xs w-40"
                       >
@@ -624,6 +633,7 @@ export function AdminPostsTab({
                             </option>
                           )
                         )}
+                        <option value={OTHER_HOST}>Otro (escribir nombre)</option>
                       </select>
                       <input
                         type="text"
@@ -640,6 +650,16 @@ export function AdminPostsTab({
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
+                    {link.custom ? (
+                      <input
+                        type="text"
+                        value={link.hostName}
+                        maxLength={80}
+                        onChange={(e) => updateLink(idx, { hostName: e.target.value })}
+                        placeholder="Nombre personalizado (ej. MiServidor)"
+                        className="jp-input w-full px-2.5 py-1.5 text-xs"
+                      />
+                    ) : null}
                     <input
                       type="url"
                       value={link.url}
@@ -676,9 +696,11 @@ export function AdminPostsTab({
                   >
                     <div className="flex gap-2">
                       <select
-                        value={link.hostName}
+                        value={link.custom ? OTHER_HOST : link.hostName}
                         onChange={(e) =>
-                          updateLink(idx, { hostName: e.target.value })
+                          e.target.value === OTHER_HOST
+                            ? updateLink(idx, { custom: true, hostName: "" })
+                            : updateLink(idx, { custom: false, hostName: e.target.value })
                         }
                         className="jp-input px-2.5 py-1.5 text-xs w-40"
                       >
@@ -689,6 +711,7 @@ export function AdminPostsTab({
                             </option>
                           )
                         )}
+                        <option value={OTHER_HOST}>Otro (escribir nombre)</option>
                       </select>
                       <input
                         type="text"
@@ -705,6 +728,16 @@ export function AdminPostsTab({
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
+                    {link.custom ? (
+                      <input
+                        type="text"
+                        value={link.hostName}
+                        maxLength={80}
+                        onChange={(e) => updateLink(idx, { hostName: e.target.value })}
+                        placeholder="Nombre personalizado (ej. MiServidor)"
+                        className="jp-input w-full px-2.5 py-1.5 text-xs"
+                      />
+                    ) : null}
                     <input
                       type="url"
                       value={link.url}

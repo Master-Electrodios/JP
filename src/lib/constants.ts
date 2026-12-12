@@ -87,6 +87,7 @@ export const SECTION_MAP: Record<string, SectionMeta> = Object.fromEntries(
 );
 
 export const DEFAULT_VISITOR_HOSTS = [
+  "Jugar",
   "Terabox",
   "Mega",
   "Upfiles",
