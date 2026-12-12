@@ -20,6 +20,7 @@ import {
   Info,
   Lock,
   MessageSquare,
+  Play,
   Star,
   Unlock,
   Wrench,
@@ -27,7 +28,7 @@ import {
 } from "lucide-react";
 import type { SafeUser } from "@/lib/auth";
 import { REPORT_REASONS, type PostRequirements } from "@/lib/constants";
-import { formatDateEs, toEmbedUrl } from "@/lib/utils";
+import { formatDateEs, isSafeUrl, toEmbedUrl } from "@/lib/utils";
 
 interface VisitorLink {
   id: number;
@@ -375,6 +376,8 @@ export function PostDetailClient({
               ) : (
                 post.visitorLinks.map((link) => {
                   const unlocked = unlockedUrls[link.id];
+                  const isPlay =
+                    link.hostName === "Jugar" && isSafeUrl(link.url);
                   return (
                     <div
                       key={link.id}
@@ -386,7 +389,10 @@ export function PostDetailClient({
                             {link.hostName}
                           </p>
                           <p className="text-[11px] text-[var(--jp-muted)] truncate">
-                            {link.label || "Enlace limitado / con publicidad"}
+                            {link.label ||
+                              (isPlay
+                                ? "Jugar ahora en el navegador"
+                                : "Enlace limitado / con publicidad")}
                           </p>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -398,17 +404,29 @@ export function PostDetailClient({
                           >
                             <AlertTriangle className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            type="button"
-                            disabled={loadingLinkId === link.id}
-                            onClick={() => handleUnlockLink(link.id, "visitor")}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>
-                              {loadingLinkId === link.id ? "Cargando..." : "Descargar"}
-                            </span>
-                          </button>
+                          {isPlay ? (
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs font-bold transition-colors"
+                            >
+                              <Play className="w-3.5 h-3.5" />
+                              <span>Jugar</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={loadingLinkId === link.id}
+                              onClick={() => handleUnlockLink(link.id, "visitor")}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>
+                                {loadingLinkId === link.id ? "Cargando..." : "Descargar"}
+                              </span>
+                            </button>
+                          )}
                         </div>
                       </div>
 
