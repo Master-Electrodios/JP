@@ -1,4 +1,6 @@
-# Coolify: Docker Compose Empty, using the CI image. One service, no new PG.
+# Coolify: Docker Compose Empty. UN solo recurso con web + base de datos propias.
+# Todo Juegos Pirata vive dentro de este recurso: si algún día lo borras,
+# Jomerarte y Juegos Ganso no se tocan porque no comparten nada con esto.
 services:
   jp-web:
     image: ${JP_IMAGE:?}
@@ -7,10 +9,14 @@ services:
     expose:
       - "3000"
     networks:
-      - default
-      - pg-interno
+      - jp-interna
+    depends_on:
+      jp-db:
+        condition: service_healthy
     environment:
-      DATABASE_URL: ${DATABASE_URL:?}
+      # La dirección de la base se arma sola: usuario jp_app, clave PG_PASSWORD, host jp-db.
+      # No hay que escribir DATABASE_URL a mano en Coolify.
+      DATABASE_URL: postgresql://jp_app:${PG_PASSWORD:?}@jp-db:5432/juegospirata
       SITE_URL: ${SITE_URL:-https://juegospirata.com}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -20,6 +26,8 @@ services:
       PORT: "3000"
       UPLOAD_DIR: /app/data/uploads
       DB_POOL_MAX: ${DB_POOL_MAX:-4}
+      # La base de datos de este recurso es exclusiva de Juegos Pirata.
+      JP_DEDICATED_DB: "1"
       NODE_OPTIONS: --max-old-space-size=320
     volumes:
       - jp-uploads:/app/data/uploads
@@ -40,11 +48,41 @@ services:
       options:
         max-size: "5m"
         max-file: "3"
+
+  jp-db:
+    # Base de datos PROPIA de Juegos Pirata. No es la de ninguna otra web.
+    image: postgres:18-alpine
+    restart: unless-stopped
+    init: true
+    networks:
+      - jp-interna
+    environment:
+      POSTGRES_USER: jp_app
+      POSTGRES_DB: juegospirata
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?}
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - jp-pgdata:/var/lib/postgresql/data
+    cpus: 0.35
+    mem_limit: 512m
+    pids_limit: 128
+    stop_grace_period: 25s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jp_app -d juegospirata"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
 networks:
-  default: {}
-  pg-interno:
-    external: true
-    # A network that ALREADY exists on THIS server. Coolify must not create it.
-    name: ${JP_DB_NETWORK:?}
+  jp-interna:
+    # Red privada que crea este mismo recurso. Solo entran jp-web y jp-db.
+
 volumes:
   jp-uploads:
+  jp-pgdata:
