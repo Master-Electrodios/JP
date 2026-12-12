@@ -12,7 +12,7 @@ files = [root / s for s in (
     'package.json', 'package-lock.json', 'next.config.ts', 'tsconfig.json',
     'postcss.config.mjs', 'eslint.config.mjs', 'drizzle.config.ts', 'next-env.d.ts',
     'deploy/start.sh', 'deploy/healthcheck.mjs', 'deploy/bootstrap.ts',
-    'deploy/build-bootstrap.mjs', 'deploy/create-database.psql',
+    'deploy/build-bootstrap.mjs',
     'deploy/smoke-image.sh', 'deploy/smoke-requests.mjs', 'deploy/package-source.py',
 )]
 for directory, patterns in [('src', ['*.ts', '*.tsx', '*.css']), ('public/images', ['*.jpg']), ('drizzle', ['*.sql', '*.json'])]:

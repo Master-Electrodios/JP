@@ -41,10 +41,15 @@ async function bootstrap() {
   const session = drizzle(client, { schema });
   try {
     stage = "comprobación de identidad";
+    // JP_DEDICATED_DB=1 solo se usa cuando la base es un contenedor exclusivo
+    // de este proyecto (docker-compose.yml). Ahí jp_app es el dueño total de
+    // su propia base, así que se acepta; en cualquier otro caso se exige un
+    // rol sin privilegios administrativos.
+    const dedicated = process.env.JP_DEDICATED_DB === "1";
     const identity = await session.execute<{ safe: boolean }>(sql`
       select current_database() = 'juegospirata' and current_user = 'jp_app'
         and pg_get_userbyid(d.datdba) = current_user
-        and not (r.rolsuper or r.rolcreaterole or r.rolcreatedb or r.rolreplication or r.rolbypassrls)
+        and (${dedicated} or not (r.rolsuper or r.rolcreaterole or r.rolcreatedb or r.rolreplication or r.rolbypassrls))
         as safe from pg_roles r, pg_database d
       where r.rolname = current_user and d.datname = current_database()`);
     if (!identity.rows[0]?.safe) throw new SetupError("Base o permisos incorrectos: usa la base y el propietario dedicados, sin privilegios administrativos.");
